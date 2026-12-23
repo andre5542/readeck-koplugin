@@ -69,6 +69,10 @@ function Events.install(Readeck, deps)
         self:saveSettings()
     end
 
+    function Readeck:onReaderReady()
+        self:applyRemoteReadingPosition()
+    end
+
     function Readeck:onCloseDocument()
         local document_full_path = self.ui and self.ui.document and self.ui.document.file
         if self.auto_export_highlights and self:isReadeckDocumentPath(document_full_path) and NetworkMgr:isOnline() then

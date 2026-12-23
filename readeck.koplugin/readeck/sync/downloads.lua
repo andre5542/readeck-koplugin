@@ -66,7 +66,7 @@ function Downloads.install(Readeck, deps)
         doc_settings:saveSetting("percent_finished", percent_finished)
         if self.ui and self.ui.document and self.ui.document.file == local_path and self.ui.doc_settings then
             if type(self.ui.handleEvent) == "function" then
-                self.ui:handleEvent(Event:new("GotoPercent", percent_finished * 100))
+                self:gotoRemoteReadingPosition(percent_finished)
             end
             self.ui.doc_settings:saveSetting("percent_finished", percent_finished)
             if type(self.ui.handleEvent) == "function" then
@@ -74,6 +74,9 @@ function Downloads.install(Readeck, deps)
             end
         else
             doc_settings:saveSetting("last_percent", percent_finished)
+            -- In page view KOReader reads last_percent, then goes back to the
+            -- first page. Leave a mark for applyRemoteReadingPosition().
+            doc_settings:saveSetting("readeck_open_at_percent", percent_finished)
             if type(doc_settings.delSetting) == "function" then
                 doc_settings:delSetting("last_xpointer")
             end
@@ -85,6 +88,35 @@ function Downloads.install(Readeck, deps)
             self.local_progress_updates_in_sync = (self.local_progress_updates_in_sync or 0) + 1
         end
         Log:info("Updated KOReader reading progress from Readeck:", local_path, remote_progress)
+        return true
+    end
+
+    -- Shows the place Readeck's progress points at in the open article.
+    -- KOReader's GotoPercent rounds down to a page that ends before that place
+    -- (60% of 6 pages is page 3, which ends at 50%), so in page view go to the
+    -- page that holds it.
+    function Readeck:gotoRemoteReadingPosition(percent_finished)
+        local view = self.ui.view
+        if self.ui.rolling and view and view.view_mode == "page" then
+            local page = Progress.page_for_percent_finished(percent_finished, self.ui.document:getPageCount())
+            self.ui:handleEvent(Event:new("GotoPage", page))
+        else
+            self.ui:handleEvent(Event:new("GotoPercent", percent_finished * 100))
+        end
+    end
+
+    -- Opens an article at the progress a sync got from Readeck while the
+    -- article was closed. Runs once per synced position, so pages turned
+    -- afterwards are never undone.
+    function Readeck:applyRemoteReadingPosition()
+        local doc_settings = self.ui and self.ui.document and self.ui.doc_settings
+        local percent_finished = doc_settings and tonumber(doc_settings:readSetting("readeck_open_at_percent"))
+        if not percent_finished then
+            return false
+        end
+        doc_settings:delSetting("readeck_open_at_percent")
+        self:gotoRemoteReadingPosition(percent_finished)
+        Log:info("Opened at the reading progress from Readeck:", percent_finished)
         return true
     end
 

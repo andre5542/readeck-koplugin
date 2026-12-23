@@ -118,6 +118,43 @@ H.test("reading progress syncs both ways when enabled", function()
     H.eq(H.doc_setting(path, "percent_finished"), 0.9, "local progress updated from the server")
 end)
 
+-- KOReader's page view resets a stored percentage to the first page, so
+-- checking percent_finished alone does not prove the article opens there.
+H.test("progress from Readeck: a closed article opens at that place, once", function()
+    H.configure_plugin()
+    local fm = H.open_filemanager()
+    local seeded = H.seed(2, { title_prefix = "Long Read" })
+    H.match(H.sync_via_menu(fm), "Downloaded: 2")
+    H.set_menu_checkbox(fm, action("Sync reading progress to Readeck (beta)"), true)
+    local read_before, never_opened = seeded[1].id, seeded[2].id
+    local path = H.local_article_by_id(read_before).path
+
+    H.open_reader(path)
+    H.close_reader()
+    H.api:update_bookmark(read_before, { read_progress = 70 })
+    H.api:update_bookmark(never_opened, { read_progress = 70 })
+    fm = H.open_filemanager()
+    H.match(H.sync_via_menu(fm), "KOReader progress updated: 2")
+
+    for _, id in ipairs({ read_before, never_opened }) do
+        local reader = H.open_reader(H.local_article_by_id(id).path)
+        local pages = reader.document:getPageCount()
+        H.log("opened at page", reader:getCurrentPage(), "of", pages)
+        local page = reader:getCurrentPage()
+        H.truthy((page - 1) / pages < 0.7 and page / pages >= 0.7, "the page that holds 70%")
+        H.screenshot("opened at 70 percent")
+        H.close_reader()
+    end
+
+    -- Turning back is the reader's choice: reopening stays there.
+    local reader = H.open_reader(path)
+    H.send_event(reader, "GotoPage", 1)
+    H.pump(0.5)
+    H.close_reader()
+    reader = H.open_reader(path)
+    H.eq(reader:getCurrentPage(), 1, "the synced position is applied only once")
+end)
+
 H.test("star rating: liked and labelled in Readeck when archived", function()
     H.configure_plugin()
     local fm = H.open_filemanager()

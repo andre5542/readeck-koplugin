@@ -1843,7 +1843,39 @@ describe("KOReader smoke", function()
         assert.is_true(instance:syncReadingProgressFromRemote(article_path, { read_progress = 45 }))
         assert.are.equal(0.45, saved.percent_finished)
         assert.are.equal(0.45, saved.last_percent)
+        assert.are.equal(0.45, saved.readeck_open_at_percent)
         assert.is_true(deleted.last_xpointer)
+    end)
+
+    it("goes to the synced position once when the article opens", function()
+        package.path = "./readeck.koplugin/?.lua;" .. package.path
+        install_koreader_stubs()
+        local settings = { readeck_open_at_percent = 0.45 }
+        local events = {}
+        local Readeck = dofile("readeck.koplugin/main.lua")
+        local instance = setmetatable({
+            ui = {
+                document = { file = "/tmp/readeck/Article [rd-id_abc123].epub" },
+                doc_settings = {
+                    readSetting = function(_, key)
+                        return settings[key]
+                    end,
+                    delSetting = function(_, key)
+                        settings[key] = nil
+                    end,
+                },
+                handleEvent = function(_, event)
+                    table.insert(events, event)
+                end,
+            },
+        }, { __index = Readeck })
+
+        instance:onReaderReady()
+        assert.are.equal(1, #events)
+        assert.is_nil(settings.readeck_open_at_percent)
+
+        instance:onReaderReady()
+        assert.are.equal(1, #events)
     end)
 
     it("formats article sync progress with checked, downloaded, skipped, and local action counts", function()
