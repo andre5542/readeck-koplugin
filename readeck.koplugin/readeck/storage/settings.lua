@@ -27,6 +27,13 @@ function Settings.install(Readeck)
         return rd_settings
     end
 
+    -- The file browser and the reader each have their own copy of the plugin,
+    -- and a closed one can still finish a sync. The settings file has the
+    -- links that the other copy added or sent since this one started.
+    function Readeck:reloadDownloadQueue()
+        self.download_queue = self:readSettings().data.readeck.download_queue or {}
+    end
+
     function Readeck:saveRDSettings(setting)
         if not self.rd_settings then
             self.rd_settings = self:readSettings()

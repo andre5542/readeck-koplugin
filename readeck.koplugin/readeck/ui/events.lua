@@ -65,8 +65,19 @@ function Events.install(Readeck, deps)
     end
 
     function Readeck:addToDownloadQueue(article_url)
+        self:reloadDownloadQueue()
         table.insert(self.download_queue, article_url)
         self:saveSettings()
+    end
+
+    function Readeck:removeFromDownloadQueue(article_url)
+        for index, queued_url in ipairs(self.download_queue) do
+            if queued_url == article_url then
+                table.remove(self.download_queue, index)
+                self:saveSettings()
+                return
+            end
+        end
     end
 
     function Readeck:onReaderReady()

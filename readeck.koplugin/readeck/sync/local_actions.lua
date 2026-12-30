@@ -254,6 +254,19 @@ function LocalActions.install(Readeck, deps)
         return counts
     end
 
+    function Readeck:createBookmark(article_url)
+        local body = {
+            url = article_url,
+        }
+
+        local auto_tags = Tags.split(self.auto_tags)
+        if #auto_tags > 0 then
+            body.labels = auto_tags
+        end
+
+        return self:getApi():create_bookmark(body)
+    end
+
     function Readeck:addArticle(article_url)
         Log:debug("Adding article", article_url)
 
@@ -276,16 +289,7 @@ function LocalActions.install(Readeck, deps)
             return false
         end
 
-        local body = {
-            url = article_url,
-        }
-
-        local auto_tags = Tags.split(self.auto_tags)
-        if #auto_tags > 0 then
-            body.labels = auto_tags
-        end
-
-        local result, err = self:getApi():create_bookmark(body)
+        local result, err = self:createBookmark(article_url)
         if not result then
             self:showAPIError(err)
         end

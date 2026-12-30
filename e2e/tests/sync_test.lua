@@ -129,6 +129,56 @@ H.test("offline add goes to the queue and is created on the next sync", function
     H.eq(#(H.plugin_settings().download_queue or {}), 0, "queue emptied")
 end)
 
+local function add_offline(fm, ...)
+    local NetworkMgr = require("ui/network/manager")
+    local online = NetworkMgr.isOnline
+    NetworkMgr.isOnline = function()
+        return false
+    end
+    local ok, err = true, nil
+    for _, url in ipairs({ ... }) do
+        ok, err = pcall(H.send_event, fm, "AddReadeckArticle", url)
+        if not ok then
+            break
+        end
+    end
+    NetworkMgr.isOnline = online
+    assert(ok, err)
+end
+
+H.test("queued links stay in the queue when the server is unreachable", function()
+    -- Nothing listens on this port.
+    H.configure_plugin({ server_url = "http://127.0.0.1:18999" })
+    local fm = H.open_filemanager()
+    add_offline(fm, H.fixture_url("mountains.html"), H.fixture_url("bread.html"))
+    H.dismiss_all()
+
+    local mark = H.mark()
+    H.sync_via_menu(fm, { expect = "Requesting article list failed%." })
+    H.truthy(H.find_dialog("Links not sent, kept for the next sync: 2", { since = mark }), "the user is told")
+    local queue = H.plugin_settings().download_queue or {}
+    H.eq(#queue, 2, "both links kept")
+
+    H.configure_plugin({ download_queue = queue })
+    fm = H.open_filemanager()
+    H.sync_via_menu(fm)
+    H.eq(#H.api:list_bookmarks(), 2, "both created once the server is back")
+    H.eq(#(H.plugin_settings().download_queue or {}), 0, "queue emptied")
+end)
+
+H.test("a queued link that Readeck refuses is named and removed", function()
+    H.configure_plugin()
+    local fm = H.open_filemanager()
+    add_offline(fm, "ftp://127.0.0.1/file", H.fixture_url("bread.html"))
+    H.dismiss_all()
+
+    local mark = H.mark()
+    H.sync_via_menu(fm)
+    H.truthy(H.find_dialog("Readeck refused these links.*ftp://127%.0%.0%.1/file", { since = mark }), "link named")
+    H.eq(#H.api:list_bookmarks(), 1, "the valid link is created")
+    H.eq(#(H.plugin_settings().download_queue or {}), 0, "queue emptied")
+end)
+
 H.test("long titles still make a valid filename (255-byte limit)", function()
     -- 300 ASCII characters, and 120 CJK characters (360 bytes in UTF-8).
     local ascii = string.rep("Very long headline ", 16):sub(1, 300)
