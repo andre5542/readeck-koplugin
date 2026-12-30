@@ -16,7 +16,7 @@ Readeck Plugin for KOReader is a plugin that allows you to synchronize articles 
 
 ## 🍴 About This Fork
 
-This copy, [andre5542/readeck-koplugin](https://github.com/andre5542/readeck-koplugin), is a fork of the one described below. What it changes is in [docs/fork-changes.md](docs/fork-changes.md).
+This copy, [andre5542/readeck-koplugin](https://github.com/andre5542/readeck-koplugin), is a fork of the one described below. What it changes is in [docs/fork-changes.md](docs/fork-changes.md). [ereader-setup](https://github.com/andre5542/ereader-setup) shows how to use it with a Readeck server and other e-readers.
 
 This repository ([github.com/viktomas/readeck.koplugin](https://github.com/viktomas/readeck.koplugin)) is a fork of [iceyear/readeck.koplugin](https://github.com/iceyear/readeck.koplugin), the original plugin by [@iceyear](https://github.com/iceyear) and its contributors. The plugin and its features are their work.
 
