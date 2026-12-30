@@ -112,6 +112,17 @@ function Errors.is_not_found(err)
     return type(err) == "table" and err.kind == Errors.KIND.HTTP_ERROR and (err.code == 404 or err.code == 410)
 end
 
+-- No answer from Readeck itself: the connection failed or timed out, or a
+-- proxy in front of it could not reach it. The next request would fail the
+-- same way, after the same wait.
+function Errors.is_unreachable(err)
+    if type(err) ~= "table" then
+        return false
+    end
+    return err.kind == Errors.KIND.NETWORK_ERROR
+        or (err.kind == Errors.KIND.HTTP_ERROR and (err.code == 502 or err.code == 503 or err.code == 504))
+end
+
 function Errors.new(kind, code, status, message)
     return {
         kind = kind,

@@ -101,6 +101,7 @@ If you are offline:
 
 1. The link will be added to a **download queue**
 2. It will be retried automatically the next time you’re online (during sync)
+3. It stays in the queue until Readeck has taken it. If Readeck refuses it as invalid, a message names it and it leaves the queue
 
 ### Syncing Highlights
 

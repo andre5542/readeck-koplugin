@@ -506,16 +506,67 @@ function Articles.install(Readeck, deps)
         end)
     end
 
+    -- Sends the links queued while offline. A link leaves the queue only when
+    -- Readeck took it, or refused it as invalid: sending that one again would
+    -- fail every time. Returns the refused links, and the error that made it
+    -- stop before the end of the queue.
+    function Readeck:sendDownloadQueue()
+        local rejected = {}
+        for _, article_url in ipairs({ unpack(self.download_queue) }) do
+            local result, err = self:createBookmark(article_url)
+            if result then
+                self:removeFromDownloadQueue(article_url)
+            elseif err and err.kind == Errors.KIND.HTTP_ERROR and err.code == 422 then
+                Log:warn("Readeck refused a queued link:", article_url, err.message or "")
+                self:removeFromDownloadQueue(article_url)
+                table.insert(rejected, err.message and (article_url .. " (" .. err.message .. ")") or article_url)
+            else
+                Log:warn("Queued link not sent, keeping it:", article_url, err and err.kind, err and err.code)
+                if
+                    Errors.is_unreachable(err)
+                    or (err and (err.kind == Errors.KIND.AUTH_ERROR or err.kind == Errors.KIND.AUTH_PENDING))
+                then
+                    return rejected, err
+                end
+            end
+        end
+        return rejected
+    end
+
+    function Readeck:formatDownloadQueueMessage(rejected, kept_count)
+        local parts = {}
+        if #rejected > 0 then
+            table.insert(
+                parts,
+                T(L("Readeck refused these links, so they left the queue:\n%1"), table.concat(rejected, "\n"))
+            )
+        end
+        if kept_count > 0 then
+            table.insert(parts, T(L("Links not sent, kept for the next sync: %1"), kept_count))
+        end
+        if #parts == 0 then
+            return nil
+        end
+        return table.concat(parts, "\n")
+    end
+
     function Readeck:processDownloadQueueThenContinue()
-        if self.download_queue and next(self.download_queue) ~= nil then
+        self:reloadDownloadQueue()
+        if next(self.download_queue) ~= nil then
             local info = self:showSyncStatus(L("Adding articles from queue…"))
             UIManager:scheduleIn(0, function()
-                for _, articleUrl in ipairs(self.download_queue) do
-                    self:addArticle(articleUrl)
-                end
-                self.download_queue = {}
-                self:saveSettings()
+                local rejected, stop_err = self:sendDownloadQueue()
                 self:closeSyncStatus(info)
+                -- After the OAuth login the whole sync runs again, queue included.
+                local waits_for_login = stop_err ~= nil and stop_err.kind == Errors.KIND.AUTH_PENDING
+                local text = self:formatDownloadQueueMessage(rejected, waits_for_login and 0 or #self.download_queue)
+                if text then
+                    UIManager:show(InfoMessage:new({ text = text }))
+                end
+                if waits_for_login then
+                    self.sync_in_progress = false
+                    return
+                end
                 self:fetchArticlesThenContinue()
             end)
             return
