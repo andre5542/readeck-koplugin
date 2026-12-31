@@ -1,3 +1,35 @@
+# Readeck plugin for KOReader
+
+> [!NOTE]
+>
+> This is my fork of [viktomas's plugin](https://github.com/viktomas/readeck.koplugin), which is a fork of [iceyear's plugin](https://github.com/iceyear/readeck.koplugin). It is not affiliated with these projects, so do not report its problems there.
+
+With this plugin, you read the articles that you saved in [Readeck](https://readeck.org) in [KOReader](https://github.com/koreader/koreader). The plugin and its features are the work of iceyear, viktomas, and their contributors.
+
+[ereader-setup](https://github.com/andre5542/ereader-setup/blob/main/docs/readeck.md) shows how to use it with a Readeck server and other e-readers.
+
+<img src="docs/images/open-at-synced-place.png" width="700" alt="Before, an article synced at 60% opens on page 1. After, it opens on page 4 of 6, which holds 60%." />
+
+_An article that was read to 60% on another reader, before and after this fork's change. The article is made up._
+
+## What is different
+
+- A closed article opens where another reader left it.
+- If the article is open during a sync, the plugin shows the page that holds the synced place.
+- A link that you add stays in the queue until Readeck takes it. If Readeck refuses it as invalid, a message names it and it leaves the queue.
+
+The first two need `Settings > Article actions > Sync reading progress to Readeck (beta)`. They were tested in KOReader for Linux, but not on a Kindle. [Changes in detail](docs/fork-changes.md) has the rest.
+
+## Install
+
+If you use my [Storyteller plugin](https://github.com/andre5542/storyteller-koreader-plugin#readeck-plugin), choose `Install the Readeck plugin` in its menu. It installs this fork, and later it updates it.
+
+If not, download this repository and copy the `readeck.koplugin` folder to KOReader's `plugins` folder. Then restart KOReader.
+
+---
+
+_The rest of this page is upstream's README, by viktomas, so "this fork" means viktomas's fork there._
+
 <div align="center">
 
 # 📚 Readeck Plugin for KOReader
@@ -15,8 +47,6 @@ English   |   [简体中文](README_ZH.md)
 Readeck Plugin for KOReader is a plugin that allows you to synchronize articles from a Readeck server directly to your KOReader-powered e-reader. Readeck is a simple yet powerful web application that lets you save web content you want to keep forever. This plugin brings that content to your E-ink screen for a focused, distraction-free reading experience.
 
 ## 🍴 About This Fork
-
-This copy, [andre5542/readeck-koplugin](https://github.com/andre5542/readeck-koplugin), is a fork of the one described below. What it changes is in [docs/fork-changes.md](docs/fork-changes.md). [ereader-setup](https://github.com/andre5542/ereader-setup) shows how to use it with a Readeck server and other e-readers.
 
 This repository ([github.com/viktomas/readeck.koplugin](https://github.com/viktomas/readeck.koplugin)) is a fork of [iceyear/readeck.koplugin](https://github.com/iceyear/readeck.koplugin), the original plugin by [@iceyear](https://github.com/iceyear) and its contributors. The plugin and its features are their work.
 
@@ -101,7 +131,6 @@ If you are offline:
 
 1. The link will be added to a **download queue**
 2. It will be retried automatically the next time you’re online (during sync)
-3. It stays in the queue until Readeck has taken it. If Readeck refuses it as invalid, a message names it and it leaves the queue
 
 ### Syncing Highlights
 

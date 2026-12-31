@@ -15,3 +15,7 @@ Both need `Settings > Article actions > Sync reading progress to Readeck (beta)`
 ![Before and after, with a made-up article](images/open-at-synced-place.png)
 
 This was tested in KOReader 2026.07.1 for Linux with Readeck 0.23.6, but not on a Kindle.
+
+## Links that you add offline
+
+A link now stays in the queue until Readeck takes it. Before, a sync emptied the queue even if the server did not answer, and the links were lost. If Readeck refuses a link as invalid, a message names it and it leaves the queue.
