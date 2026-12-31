@@ -18,7 +18,9 @@ _An article that was read to 60% on another reader, before and after this fork's
 - If the article is open during a sync, the plugin shows the page that holds the synced place.
 - A link that you add stays in the queue until Readeck takes it. If Readeck refuses it as invalid, a message names it and it leaves the queue.
 
-The first two need `Settings > Article actions > Sync reading progress to Readeck (beta)`. They were tested in KOReader for Linux, but not on a Kindle. [Changes in detail](docs/fork-changes.md) has the rest.
+The first two need `Settings > Article actions > Sync reading progress to Readeck (beta)`. They were tested in KOReader for Linux, but not on a Kindle.
+
+[Changes in detail](docs/fork-changes.md) lists everything.
 
 ## Install
 
@@ -28,7 +30,7 @@ If not, download this repository and copy the `readeck.koplugin` folder to KORea
 
 ---
 
-_The rest of this page is upstream's README, by viktomas, so "this fork" means viktomas's fork there._
+_The rest of this page is upstream viktomas's README, so "this fork" means viktomas's plugin there._
 
 <div align="center">
 
